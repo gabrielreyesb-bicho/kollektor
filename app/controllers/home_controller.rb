@@ -39,7 +39,9 @@ class HomeController < ApplicationController
   end
 
   def get_random_recommendations
-    current_user.albums.random_suggestions.to_a
+    # "Another suggestion" manda los autores que ya están en pantalla
+    skip = params[:skip_authors].to_s.split(",")
+    current_user.albums.random_suggestions(except_author_ids: skip)
   end
 
   def get_title

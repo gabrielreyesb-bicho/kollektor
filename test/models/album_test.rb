@@ -122,6 +122,21 @@ class AlbumTest < ActiveSupport::TestCase
     assert_equal [@album], picks
   end
 
+  test "random_suggestions puede evitar los autores que ya se mostraron" do
+    other = create_author("Author B")
+    create_album(name: "B only", likes: 9, author: other)
+
+    picks = @user.albums.random_suggestions(except_author_ids: [authors(:one).id])
+
+    assert_equal [other.id], picks.map(&:author_id)
+  end
+
+  test "random_suggestions ignora la exclusión si dejaría la tirada vacía" do
+    picks = @user.albums.random_suggestions(except_author_ids: [authors(:one).id])
+
+    assert_equal [@album], picks
+  end
+
   private
 
   def create_album(name:, likes:, author: authors(:one), genre: genres(:one))

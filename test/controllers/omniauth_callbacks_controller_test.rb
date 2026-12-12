@@ -59,10 +59,13 @@ class OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "el botón de Google solo aparece si hay credenciales" do
-    get new_user_session_url
-    assert_no_match "Continuar con Google", response.body
+    # Se fijan a mano: el .env local puede traer o no las credenciales reales
+    with_google_credentials(nil, nil) do
+      get new_user_session_url
+      assert_no_match "Continuar con Google", response.body
+    end
 
-    with_google_credentials do
+    with_google_credentials("id", "secret") do
       get new_user_session_url
       assert_match "Continuar con Google", response.body
     end
@@ -91,10 +94,10 @@ class OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest
     OmniAuth.config.logger = previous
   end
 
-  def with_google_credentials
+  def with_google_credentials(id, secret)
     previous = ENV.to_h.slice("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET")
-    ENV["GOOGLE_CLIENT_ID"] = "id"
-    ENV["GOOGLE_CLIENT_SECRET"] = "secret"
+    ENV["GOOGLE_CLIENT_ID"] = id
+    ENV["GOOGLE_CLIENT_SECRET"] = secret
     yield
   ensure
     ENV["GOOGLE_CLIENT_ID"] = previous["GOOGLE_CLIENT_ID"]

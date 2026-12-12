@@ -51,10 +51,14 @@ class Album < ApplicationRecord
   #
   # Devuelve un Array, no una relación. Se llama sobre una relación ya acotada
   # al usuario: `current_user.albums.random_suggestions`.
-  def self.random_suggestions(count = 4)
+  #
+  # `except_author_ids` sirve para "otra sugerencia": evita repetir los autores
+  # que ya están en pantalla. Si excluirlos deja la tirada vacía (p. ej. solo
+  # hay un autor), se ignora la exclusión antes que no sugerir nada.
+  def self.random_suggestions(count = 4, except_author_ids: [])
     pool = suggestable
     picked = []
-    used_author_ids = []
+    used_author_ids = Array(except_author_ids).map(&:to_i)
     genre_id = nil
 
     while picked.size < count
@@ -71,6 +75,8 @@ class Album < ApplicationRecord
             .suggestions_order.limit(count - picked.size)
       )
     end
+
+    return random_suggestions(count) if picked.empty? && except_author_ids.present?
 
     picked
   end

@@ -83,8 +83,18 @@
 
     <!-- Se muestra si quitas todas las sugerencias sin cerrar el modal -->
     <p class="text-muted mb-0 d-none" data-get-lucky-modal-target="emptyMessage">
-      No suggestions left. Close and reopen Get Lucky for a new batch.
+      No suggestions left.
     </p>
+
+    <%# Está dentro del turbo-frame, así que solo recarga las sugerencias %>
+    <div class="text-center mt-3">
+      <%= link_to get_lucky_path(skip_authors: @recommended_albums.map(&:author_id).uniq.join(",")),
+            class: "btn btn-outline-light btn-sm",
+            style: "border-radius: 20px;" do %>
+        <i class="bi bi-shuffle me-1"></i>
+        Another suggestion
+      <% end %>
+    </div>
   <% else %>
     <p class="text-muted">No albums found. Add some to your collection first.</p>
   <% end %>

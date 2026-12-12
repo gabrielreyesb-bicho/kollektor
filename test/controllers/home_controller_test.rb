@@ -58,6 +58,29 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_match "data-turbo-confirm", response.body
   end
 
+  test "Get Lucky trae botón para pedir otra sugerencia sin repetir autor" do
+    sign_in @owner
+
+    get get_lucky_url
+
+    assert_response :success
+    assert_match "Another suggestion", response.body
+    assert_match %r{href="/get_lucky\?skip_authors=#{@album.author_id}"}, response.body
+  end
+
+  test "otra sugerencia cambia de autor cuando hay más de uno" do
+    other = Author.create!(name: "Author B", genre: genres(:one),
+                           country: countries(:mexico), user: @owner)
+    theirs = @owner.albums.create!(name: "B only", year: 1990, likes_count: 9,
+                                   genre: genres(:one), author: other)
+    sign_in @owner
+
+    get get_lucky_url(skip_authors: @album.author_id)
+
+    assert_response :success
+    assert_equal [theirs], assigns_recommended
+  end
+
   test "si descartas todo, Get Lucky no sugiere nada" do
     @owner.albums.find_each(&:dismiss!)
     sign_in @owner
