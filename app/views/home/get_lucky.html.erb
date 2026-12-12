@@ -2,7 +2,7 @@
   <% if @recommended_albums.any? %>
     <div class="d-flex flex-column gap-3" data-get-lucky-modal-target="suggestions">
       <% @recommended_albums.each do |album| %>
-        <div id="lucky_album_<%= album.id %>" class="lucky-suggestion">
+        <div id="lucky_album_<%= album.id %>" class="lucky-suggestion" data-author-id="<%= album.author_id %>">
           <div class="d-flex gap-3 align-items-start">
             <!-- Cover -->
             <div style="flex-shrink: 0; width: 80px; height: 80px;">
@@ -86,16 +86,6 @@
     <p class="text-muted mb-0 d-none" data-get-lucky-modal-target="emptyMessage">
       No suggestions left.
     </p>
-
-    <%# Está dentro del turbo-frame, así que solo recarga las sugerencias %>
-    <div class="text-center mt-3">
-      <%= link_to get_lucky_path(skip_authors: @recommended_albums.map(&:author_id).uniq.join(",")),
-            class: "btn btn-outline-light btn-sm",
-            style: "border-radius: 20px;" do %>
-        <i class="bi bi-shuffle me-1"></i>
-        Another suggestion
-      <% end %>
-    </div>
   <% else %>
     <p class="text-muted">No albums found. Add some to your collection first.</p>
   <% end %>

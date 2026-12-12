@@ -59,6 +59,16 @@ export default class extends Controller {
     this.show()
   }
 
+  // Otra tirada sin cerrar el modal, evitando los autores que ya se ven
+  another() {
+    const authors = Array.from(this.frameTarget.querySelectorAll(".lucky-suggestion"))
+      .map((el) => el.dataset.authorId)
+      .filter((id, i, all) => /^\d+$/.test(id || "") && all.indexOf(id) === i)
+
+    const query = authors.length ? `?skip_authors=${authors.join(",")}` : ""
+    this.frameTarget.src = `${this.frameTarget.dataset.src}${query}`
+  }
+
   close() {
     this.modalTarget.classList.remove("show")
     document.body.style.overflow = ""

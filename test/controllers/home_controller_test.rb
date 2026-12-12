@@ -58,14 +58,23 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_match "data-turbo-confirm", response.body
   end
 
-  test "Get Lucky trae botón para pedir otra sugerencia sin repetir autor" do
+  test "el modal trae el botón de otra sugerencia junto al de cerrar" do
+    sign_in @owner
+
+    get music_url
+
+    assert_response :success
+    assert_match "click->get-lucky-modal#another", response.body
+  end
+
+  test "cada sugerencia expone su autor para poder evitarlo en la siguiente tirada" do
     sign_in @owner
 
     get get_lucky_url
 
     assert_response :success
-    assert_match "Another suggestion", response.body
-    assert_match %r{href="/get_lucky\?skip_authors=#{@album.author_id}"}, response.body
+    assert_match %r{id="lucky_album_#{@album.id}"[^>]*data-author-id="#{@album.author_id}"}, response.body
+    assert_no_match "Another suggestion", response.body
   end
 
   test "otra sugerencia cambia de autor cuando hay más de uno" do
