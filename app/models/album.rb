@@ -43,10 +43,37 @@ class Album < ApplicationRecord
   # Fuente única de las sugerencias aleatorias. La usan Get Lucky y el mood
   # prompt diario; antes cada uno tenía su propia copia y era fácil que se
   # separaran (p. ej. que uno respetara los descartes y el otro no).
-  scope :random_suggestions, ->(count = 4) {
-    suggestable.includes(:author, :genre).with_attached_cover_image
-               .suggestions_order.limit(count)
-  }
+  #
+  # Sugiere álbumes de UN solo autor. El autor sale de una tirada de la ruleta
+  # (`suggestions_order`), así que sigue favoreciendo lo menos escuchado. Si a
+  # ese autor no le alcanzan los álbumes, se completa con otro autor del mismo
+  # género, y así hasta juntar `count` o agotar el género.
+  #
+  # Devuelve un Array, no una relación. Se llama sobre una relación ya acotada
+  # al usuario: `current_user.albums.random_suggestions`.
+  def self.random_suggestions(count = 4)
+    pool = suggestable
+    picked = []
+    used_author_ids = []
+    genre_id = nil
+
+    while picked.size < count
+      candidates = pool.where.not(author_id: used_author_ids)
+      candidates = candidates.where(genre_id: genre_id) if genre_id
+      seed = candidates.suggestions_order.first
+      break unless seed
+
+      genre_id ||= seed.genre_id
+      used_author_ids << seed.author_id
+      picked.concat(
+        pool.where(author_id: seed.author_id)
+            .includes(:author, :genre).with_attached_cover_image
+            .suggestions_order.limit(count - picked.size)
+      )
+    end
+
+    picked
+  end
 
   def dismissed?
     dismissed_at.present?

@@ -70,10 +70,66 @@ class AlbumTest < ActiveSupport::TestCase
       "con 20 álbumes empatados en likes, 15 tiradas no deberían dar siempre el mismo"
   end
 
+  # --- sugerencias por autor -------------------------------------------------
+
+  test "random_suggestions da 4 álbumes de un solo autor cuando le alcanzan" do
+    5.times { |i| create_album(name: "One #{i}", likes: 0) }
+    other = create_author("Author B")
+    5.times { |i| create_album(name: "B #{i}", likes: 0, author: other) }
+
+    Album.uncached do
+      10.times do
+        picks = @user.albums.random_suggestions
+        assert_equal 4, picks.size
+        assert_equal 1, picks.map(&:author_id).uniq.size
+      end
+    end
+  end
+
+  test "random_suggestions completa con otro autor del mismo género" do
+    @album.dismiss!
+    short = create_author("Short Catalog")
+    2.times { |i| create_album(name: "Short #{i}", likes: 0, author: short) }
+    filler = create_author("Filler")
+    5.times { |i| create_album(name: "Filler #{i}", likes: 5, author: filler) }
+
+    picks = @user.albums.random_suggestions
+
+    assert_equal 4, picks.size
+    assert_equal [short.id, short.id, filler.id, filler.id], picks.map(&:author_id)
+  end
+
+  test "random_suggestions no completa con autores de otro género" do
+    @album.dismiss!
+    short = create_author("Short Catalog")
+    2.times { |i| create_album(name: "Short #{i}", likes: 0, author: short) }
+    metal = Genre.create!(name: "Metal", user: @user, collection_type: collection_types(:music))
+    outsider = create_author("Outsider", genre: metal)
+    5.times { |i| create_album(name: "Metal #{i}", likes: 5, author: outsider, genre: metal) }
+
+    picks = @user.albums.random_suggestions
+
+    assert_equal 2, picks.size
+    assert_equal [short.id], picks.map(&:author_id).uniq
+  end
+
+  test "random_suggestions no incluye álbumes descartados ni de otro usuario" do
+    dropped = create_album(name: "Dropped", likes: 0)
+    dropped.dismiss!
+
+    picks = @user.albums.random_suggestions
+
+    assert_equal [@album], picks
+  end
+
   private
 
-  def create_album(name:, likes:)
+  def create_album(name:, likes:, author: authors(:one), genre: genres(:one))
     @user.albums.create!(name: name, year: 1990, likes_count: likes,
-                         genre: genres(:one), author: authors(:one))
+                         genre: genre, author: author)
+  end
+
+  def create_author(name, genre: genres(:one))
+    Author.create!(name: name, genre: genre, country: countries(:mexico), user: @user)
   end
 end
