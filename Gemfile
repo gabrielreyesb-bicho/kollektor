@@ -21,6 +21,11 @@ gem 'image_processing', '~> 1.2'
 gem 'kaminari'
 gem 'bootstrap5-kaminari-views'
 gem 'devise'
+gem 'omniauth-google-oauth2'
+gem 'omniauth-rails_csrf_protection'
+# OmniAuth arrastra faraday, que pide `json`. Sin tope se instala json 3.x,
+# que rompe sprockets 4.2.1 al arrancar (unknown keyword: create_additions).
+gem 'json', '~> 2.0'
 gem 'dotenv-rails', groups: [:development, :test]
 
 group :development, :test do

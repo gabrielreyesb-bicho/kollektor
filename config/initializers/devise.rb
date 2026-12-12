@@ -273,6 +273,13 @@ Devise.setup do |config|
   # up on your models and hooks.
   # config.omniauth :github, 'APP_ID', 'APP_SECRET', scope: 'user,public_repo'
 
+  # Login con Google. Las credenciales salen de Google Cloud Console
+  # (APIs & Services > Credentials > OAuth client ID, tipo "Web application").
+  # Si faltan, el botón de Google no se muestra en la pantalla de login.
+  config.omniauth :google_oauth2,
+                  ENV['GOOGLE_CLIENT_ID'], ENV['GOOGLE_CLIENT_SECRET'],
+                  scope: 'email', prompt: 'select_account'
+
   # ==> Warden configuration
   # If you want to use other strategies, that are not supported by Devise, or
   # change the failure app, you can configure them inside the config.warden block.

@@ -67,6 +67,37 @@
       background: #0052cc;
       color: #fff;
     }
+    .auth-or {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.25rem 0;
+      color: var(--dark-text-muted);
+      font-size: 0.85rem;
+    }
+    .auth-or::before,
+    .auth-or::after {
+      content: "";
+      flex: 1;
+      border-top: 1px solid var(--dark-border);
+    }
+    .auth-google {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--dark-border);
+      color: var(--dark-text);
+      font-weight: 600;
+      padding: 0.7rem;
+      border-radius: 10px;
+      transition: background 0.15s ease;
+    }
+    .auth-google:hover {
+      background: var(--dark-hover);
+    }
     .auth-links {
       margin-top: 1.5rem;
       text-align: center;
@@ -127,6 +158,18 @@
       <div>
         <%= f.submit "Iniciar sesión", class: "auth-submit" %>
       </div>
+    <% end %>
+
+    <% if User.google_login_enabled? %>
+      <div class="auth-or"><span>o</span></div>
+      <%# POST y sin Turbo: OmniAuth exige POST con token CSRF y redirige a otro dominio %>
+      <%= button_to user_google_oauth2_omniauth_authorize_path,
+            method: :post,
+            class: "auth-google",
+            data: { turbo: false } do %>
+        <i class="bi bi-google"></i>
+        <span>Continuar con Google</span>
+      <% end %>
     <% end %>
 
     <div class="auth-links">
