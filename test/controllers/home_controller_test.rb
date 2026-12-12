@@ -81,6 +81,51 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_equal [theirs], assigns_recommended
   end
 
+  # --- restaurar el modal tras una recarga -----------------------------------
+
+  test "con ids, Get Lucky muestra esas mismas sugerencias y en ese orden" do
+    second = create_album("Second")
+    third  = create_album("Third")
+    sign_in @owner
+
+    get get_lucky_url(ids: "#{third.id},#{@album.id}")
+
+    assert_response :success
+    assert_equal [third, @album], assigns_recommended
+    assert_not_includes assigns_recommended, second
+  end
+
+  test "con ids, no muestra álbumes ajenos ni descartados" do
+    dropped = create_album("Dropped")
+    dropped.dismiss!
+    sign_in @owner
+
+    get get_lucky_url(ids: "#{albums(:two).id},#{dropped.id},#{@album.id}")
+
+    assert_response :success
+    assert_equal [@album], assigns_recommended
+  end
+
+  test "con ids que ya no existen, hace una tirada nueva" do
+    sign_in @owner
+
+    get get_lucky_url(ids: "999999,abc")
+
+    assert_response :success
+    assert_equal [@album], assigns_recommended
+  end
+
+  test "los enlaces a la ficha del álbum salen del turbo-frame" do
+    sign_in @owner
+
+    get get_lucky_url
+
+    assert_response :success
+    links = response.body.scan(%r{<a[^>]*href="#{Regexp.escape(album_path(@album))}"[^>]*>})
+    assert_equal 2, links.size
+    links.each { |link| assert_match 'data-turbo-frame="_top"', link }
+  end
+
   test "si descartas todo, Get Lucky no sugiere nada" do
     @owner.albums.find_each(&:dismiss!)
     sign_in @owner

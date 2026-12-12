@@ -6,7 +6,8 @@
           <div class="d-flex gap-3 align-items-start">
             <!-- Cover -->
             <div style="flex-shrink: 0; width: 80px; height: 80px;">
-              <%= link_to album_path(album) do %>
+              <%# _top: la ficha del álbum es otra página, no cabe en el turbo-frame %>
+              <%= link_to album_path(album), data: { turbo_frame: "_top" } do %>
                 <% if album.cover_image.attached? %>
                   <%= image_tag album.cover_image, style: "width: 80px; height: 80px; object-fit: cover; border-radius: 6px;" %>
                 <% else %>
@@ -19,7 +20,7 @@
 
             <!-- Info -->
             <div class="flex-grow-1 overflow-hidden">
-              <%= link_to album_path(album), class: "text-white text-decoration-none" do %>
+              <%= link_to album_path(album), class: "text-white text-decoration-none", data: { turbo_frame: "_top" } do %>
                 <div class="fw-semibold text-truncate"><%= album.name %></div>
               <% end %>
               <div class="text-muted small text-truncate"><%= album.author.name %></div>

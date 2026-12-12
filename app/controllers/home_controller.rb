@@ -18,7 +18,10 @@ class HomeController < ApplicationController
 
   def get_lucky
     @recommended_albums = if Genre.exists?
-      get_random_recommendations
+      # `ids` llega cuando el modal se restaura tras una recarga (p. ej. al
+      # volver de otra app en el teléfono): se muestran las mismas sugerencias.
+      # Si ya no queda ninguna, se hace una tirada nueva.
+      remembered_recommendations.presence || get_random_recommendations
     else
       []
     end
@@ -36,6 +39,15 @@ class HomeController < ApplicationController
       @show_mood_prompt = true
       cookies[:last_mood_check] = Time.current
     end
+  end
+
+  def remembered_recommendations
+    ids = params[:ids].to_s.split(",").map(&:to_i).reject(&:zero?).first(8)
+    return [] if ids.empty?
+
+    current_user.albums.suggestable.where(id: ids)
+                .includes(:author, :genre).with_attached_cover_image
+                .sort_by { |album| ids.index(album.id) }
   end
 
   def get_random_recommendations
