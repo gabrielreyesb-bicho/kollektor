@@ -57,10 +57,6 @@ export default class extends Controller {
     }
   }
 
-  stopPropagation(event) {
-    event.stopPropagation()
-  }
-
   // Quitar todas las sugerencias dejaría el modal en blanco
   updateEmptyState() {
     if (!this.hasEmptyMessageTarget || !this.hasSuggestionsTarget) return

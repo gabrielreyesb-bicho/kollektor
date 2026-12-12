@@ -72,9 +72,11 @@
                role="dialog"
                aria-modal="true"
                aria-label="Get Lucky">
-            <div class="centered-modal-content"
-                 data-action="click->get-lucky-modal#stopPropagation"
-                 role="document">
+            <%# Sin stopPropagation aquí: Turbo intercepta los clics de enlaces al
+                burbujear hasta window, y cortarlos hacía que los enlaces del
+                turbo-frame navegaran la página completa. closeOnBackdrop ya
+                distingue el fondo comparando event.target. %>
+            <div class="centered-modal-content" role="document">
               <div class="mosaic-menu-header">
                 <h3 class="mb-0">Get Lucky</h3>
                 <button class="btn btn-link text-white"
